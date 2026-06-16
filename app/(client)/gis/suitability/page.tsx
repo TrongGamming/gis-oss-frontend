@@ -137,6 +137,8 @@ export default function SuitabilityPage() {
 
             <MapPicker
               key={mapKeyRef.current}
+              lat={currentLat}
+              lng={currentLng}
               onLocationSelect={handleMapClick}
             />
 

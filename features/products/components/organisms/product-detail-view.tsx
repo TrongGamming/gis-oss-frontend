@@ -1,11 +1,20 @@
-"use client";
+'use client';
 
-import Image from "next/image";
-import Link from "next/link";
-import { Button } from "@/shared/components/atoms/button";
-import { useCart } from "@/contexts/CartContext";
-import { ProductDetail } from "@/features/products/types/product";
-import { ShoppingCart, ArrowLeft, Thermometer, Droplets, TestTube, Mountain, Leaf } from "lucide-react";
+import Image from 'next/image';
+import Link from 'next/link';
+import { Button } from '@/shared/components/atoms/button';
+import { useCart } from '@/contexts/CartContext';
+import { Breadcrumb } from '@/shared/components/atoms/breadcrumb';
+import { ProductDetail } from '@/features/products/types/product';
+import {
+  ShoppingCart,
+  ArrowLeft,
+  Thermometer,
+  Droplets,
+  TestTube,
+  Mountain,
+  Leaf,
+} from 'lucide-react';
 
 interface ProductDetailViewProps {
   product: ProductDetail;
@@ -14,9 +23,9 @@ interface ProductDetailViewProps {
 export function ProductDetailView({ product }: ProductDetailViewProps) {
   const { addItem } = useCart();
 
-  const formattedPrice = new Intl.NumberFormat("vi-VN", {
-    style: "currency",
-    currency: "VND",
+  const formattedPrice = new Intl.NumberFormat('vi-VN', {
+    style: 'currency',
+    currency: 'VND',
   }).format(Number(product.price));
 
   const handleAddToCart = () => {
@@ -30,14 +39,19 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
 
   return (
     <div className="container mx-auto px-4 py-6 sm:py-10 animate-fade-in-up">
-      <Link
+      {/* <Link
         href="/store"
         className="text-green-600 hover:text-green-700 hover:underline mb-4 sm:mb-6 inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Quay lại cửa hàng
-      </Link>
-
+      </Link> */}
+      <Breadcrumb
+        items={[
+          { label: 'Cửa hàng', href: '/store' },
+          { label: 'Chi tiết sản phẩm' },
+        ]}
+      />
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10 mt-2">
         {/* Ảnh sản phẩm */}
         <div className="relative aspect-[4/3] bg-neutral-100 rounded-2xl overflow-hidden shadow-sm animate-scale-in">
@@ -63,28 +77,63 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
         {/* Thông tin sản phẩm */}
         <div className="space-y-5 sm:space-y-6">
           <div className="animate-slide-in-right">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-900">{product.name}</h1>
-            <p className="text-xl sm:text-2xl font-bold text-green-700 mt-2">{formattedPrice}</p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-900">
+              {product.name}
+            </h1>
+            <p className="text-xl sm:text-2xl font-bold text-green-700 mt-2">
+              {formattedPrice}
+            </p>
           </div>
 
           {product.description && (
-            <div className="animate-slide-in-right" style={{ animationDelay: "0.1s" }}>
-              <h3 className="font-semibold text-lg mb-2 text-neutral-800">Mô tả</h3>
-              <p className="text-neutral-600 leading-relaxed">{product.description}</p>
+            <div
+              className="animate-slide-in-right"
+              style={{ animationDelay: '0.1s' }}
+            >
+              <h3 className="font-semibold text-lg mb-2 text-neutral-800">
+                Mô tả
+              </h3>
+              <p className="text-neutral-600 leading-relaxed">
+                {product.description}
+              </p>
             </div>
           )}
 
           {/* Thông số môi trường */}
-          <div className="animate-slide-in-right" style={{ animationDelay: "0.2s" }}>
-            <h3 className="font-semibold text-lg mb-3 text-neutral-800">Điều kiện sinh trưởng</h3>
+          <div
+            className="animate-slide-in-right"
+            style={{ animationDelay: '0.2s' }}
+          >
+            <h3 className="font-semibold text-lg mb-3 text-neutral-800">
+              Điều kiện sinh trưởng
+            </h3>
             <div className="grid grid-cols-2 gap-3 text-sm">
               {[
-                { icon: Thermometer, label: "Nhiệt độ", value: `${product.min_temp}°C – ${product.max_temp}°C` },
-                { icon: TestTube, label: "Độ pH", value: `${product.min_ph} – ${product.max_ph}` },
-                { icon: Droplets, label: "Độ ẩm", value: `${product.min_humidity}% – ${product.max_humidity}%` },
-                { icon: Mountain, label: "Sét tối đa", value: `${product.max_clay}%` },
+                {
+                  icon: Thermometer,
+                  label: 'Nhiệt độ',
+                  value: `${product.min_temp}°C – ${product.max_temp}°C`,
+                },
+                {
+                  icon: TestTube,
+                  label: 'Độ pH',
+                  value: `${product.min_ph} – ${product.max_ph}`,
+                },
+                {
+                  icon: Droplets,
+                  label: 'Độ ẩm',
+                  value: `${product.min_humidity}% – ${product.max_humidity}%`,
+                },
+                {
+                  icon: Mountain,
+                  label: 'Sét tối đa',
+                  value: `${product.max_clay}%`,
+                },
               ].map(({ icon: Icon, label, value }) => (
-                <div key={label} className="bg-neutral-50 p-3 rounded-xl flex items-center gap-2 hover:bg-green-50 transition-colors duration-200">
+                <div
+                  key={label}
+                  className="bg-neutral-50 p-3 rounded-xl flex items-center gap-2 hover:bg-green-50 transition-colors duration-200"
+                >
                   <Icon className="w-4 h-4 text-green-600 shrink-0" />
                   <div>
                     <span className="text-neutral-400 text-xs">{label}</span>
@@ -97,7 +146,10 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
 
           {/* Tồn kho */}
           {product.stock_detail && product.stock_detail.length > 0 && (
-            <div className="animate-slide-in-right" style={{ animationDelay: "0.3s" }}>
+            <div
+              className="animate-slide-in-right"
+              style={{ animationDelay: '0.3s' }}
+            >
               <h3 className="font-semibold text-lg mb-3 text-neutral-800">
                 Tồn kho ({product.total_stock} sản phẩm)
               </h3>
@@ -108,7 +160,9 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
                     className="flex justify-between items-center text-sm bg-neutral-50 p-3 rounded-xl hover:bg-green-50 transition-colors duration-200"
                   >
                     <span className="font-medium">{s.branch_name}</span>
-                    <span className="text-green-700 font-bold">{s.quantity} cây</span>
+                    <span className="text-green-700 font-bold">
+                      {s.quantity} cây
+                    </span>
                   </div>
                 ))}
               </div>
@@ -118,13 +172,22 @@ export function ProductDetailView({ product }: ProductDetailViewProps) {
           {/* Nút hành động */}
           <div
             className="flex flex-col sm:flex-row gap-3 pt-2 animate-slide-in-right"
-            style={{ animationDelay: "0.4s" }}
+            style={{ animationDelay: '0.4s' }}
           >
-            <Button className="flex-1 gap-2 active:scale-95 transition-transform duration-150" size="lg" onClick={handleAddToCart}>
+            <Button
+              className="flex-1 gap-2 active:scale-95 transition-transform duration-150"
+              size="lg"
+              onClick={handleAddToCart}
+            >
               <ShoppingCart className="w-5 h-5" />
               Thêm vào giỏ hàng
             </Button>
-            <Button variant="outline" size="lg" asChild className="active:scale-95 transition-transform duration-150">
+            <Button
+              variant="outline"
+              size="lg"
+              asChild
+              className="active:scale-95 transition-transform duration-150"
+            >
               <Link href={`/gis/suitability?plant_id=${product.id}`}>
                 Kiểm tra phù hợp
               </Link>

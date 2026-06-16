@@ -79,6 +79,9 @@ export default function StoreMapContent({ stores }: { stores: StoreLocation[] })
   const [radius, setRadius] = useState(5);
   const [destLocation, setDestLocation] = useState<L.LatLng | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [showResults, setShowResults] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true); // Desktop: open by default
   const [isMobile, setIsMobile] = useState(false);
 
@@ -114,22 +117,37 @@ export default function StoreMapContent({ stores }: { stores: StoreLocation[] })
 
   const handleSearch = useCallback(async () => {
     if (!searchQuery.trim()) return;
+    setSearching(true);
+    setSearchResults([]);
+    setShowResults(true);
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery + ", Việt Nam")}`
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery)}&countrycodes=vn&limit=10`
       );
       const data = await res.json();
-      if (data.length > 0) {
-        const latlng = L.latLng(parseFloat(data[0].lat), parseFloat(data[0].lon));
-        setUserLocation(latlng);
-        setDestLocation(null);
+      if (data && data.length > 0) {
+        setSearchResults(data);
       } else {
-        alert("Không tìm thấy địa chỉ! Hãy thử nhập rõ Quận/Huyện, Tỉnh/Thành.");
+        setSearchResults([]);
       }
-    } catch {
-      alert("Lỗi kết nối tìm kiếm địa chỉ.");
+    } catch (err) {
+      console.error("Lỗi tìm kiếm chi nhánh:", err);
+    } finally {
+      setSearching(false);
     }
   }, [searchQuery]);
+
+  const handleSelectResult = (result: any) => {
+    const lat = parseFloat(result.lat);
+    const lng = parseFloat(result.lon);
+    const latlng = L.latLng(lat, lng);
+    setUserLocation(latlng);
+    setDestLocation(null);
+    setSearchQuery(result.display_name);
+    setShowResults(false);
+    // Tự động bay bản đồ đến điểm xuất phát mới
+    window.dispatchEvent(new CustomEvent("flyTo", { detail: { lat, lng } }));
+  };
 
   const flyTo = useCallback((lat: number, lng: number) => {
     window.dispatchEvent(new CustomEvent("flyTo", { detail: { lat, lng } }));
@@ -157,27 +175,68 @@ export default function StoreMapContent({ stores }: { stores: StoreLocation[] })
         >
           <div className="block rounded-2xl bg-white shadow-sm border border-neutral-200 h-full flex flex-col overflow-hidden">
             {/* Address search */}
-            <div className="p-4 border-b border-neutral-200 bg-neutral-50">
+            <div className="p-4 border-b border-neutral-200 bg-neutral-50 relative">
               <h6 className="mb-3 text-sm font-bold text-neutral-800 flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-green-600" /> Vị trí của bạn:
               </h6>
-              <div className="relative flex w-full items-stretch mb-2 shadow-sm rounded-xl overflow-hidden">
+              <div className="relative flex w-full items-stretch mb-2 shadow-sm rounded-xl overflow-hidden bg-white">
                 <input
                   type="text"
-                  className="relative m-0 block w-full min-w-0 flex-auto border border-r-0 border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-700 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-500/20"
+                  className="relative m-0 block w-full min-w-0 flex-auto border border-r-0 border-neutral-300 px-3 py-2.5 text-sm text-neutral-700 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-500/20"
                   placeholder="Nhập địa chỉ của bạn..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                 />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    className="absolute right-16 top-3 text-neutral-400 hover:text-neutral-600"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setSearchResults([]);
+                      setShowResults(false);
+                    }}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
                 <button
-                  className="z-[2] inline-flex items-center gap-1 bg-green-600 px-4 py-2.5 text-xs font-bold uppercase text-white transition hover:bg-green-700 focus:outline-none active:bg-green-800 shrink-0"
+                  className="z-[2] inline-flex items-center gap-1 bg-green-600 px-4 py-2.5 text-xs font-bold uppercase text-white transition hover:bg-green-700 focus:outline-none active:bg-green-800 shrink-0 cursor-pointer"
                   onClick={handleSearch}
                 >
-                  <Search className="w-3 h-3" />
+                  <Search className="w-3.5 h-3.5" />
                   Tìm
                 </button>
               </div>
+
+              {/* Search Results Dropdown List */}
+              {showResults && (searchResults.length > 0 || searching) && (
+                <div className="absolute left-4 right-4 top-[84px] z-50 max-h-[180px] overflow-y-auto rounded-xl border border-neutral-200 bg-white shadow-lg p-1 space-y-1">
+                  {searching ? (
+                    <div className="text-center py-4 text-xs text-neutral-500">Đang tìm kiếm...</div>
+                  ) : (
+                    searchResults.map((result) => (
+                      <button
+                        key={result.place_id}
+                        type="button"
+                        className="w-full text-left px-3 py-2 text-xs rounded-lg hover:bg-neutral-50 transition-colors flex items-start gap-2 text-neutral-700"
+                        onClick={() => handleSelectResult(result)}
+                      >
+                        <MapPin className="w-3.5 h-3.5 text-green-600 mt-0.5 shrink-0" />
+                        <span className="truncate">{result.display_name}</span>
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {showResults && !searching && searchResults.length === 0 && searchQuery.trim() !== "" && (
+                <div className="absolute left-4 right-4 top-[84px] z-50 rounded-xl border border-neutral-200 bg-white shadow-lg p-4 text-center text-xs text-neutral-550">
+                  Không tìm thấy địa chỉ nào khớp.
+                </div>
+              )}
+
               <p className="text-xs text-neutral-500 mb-0">
                 Hoặc: <b>Click chuột vào bản đồ</b> để chọn điểm xuất phát.
               </p>

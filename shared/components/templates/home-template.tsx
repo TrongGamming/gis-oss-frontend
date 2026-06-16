@@ -4,10 +4,10 @@ import { Leaf, MapPin, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 
 interface HomeTemplateProps {
-  initialPosts: Product[];
+  initialProducts: Product[];
 }
 
-export function HomeTemplate({ initialPosts }: HomeTemplateProps) {
+export function HomeTemplate({ initialProducts }: HomeTemplateProps) {
   return (
     <main className="container mx-auto py-8 px-4 md:px-8">
       {/* Hero Section */}
@@ -73,9 +73,9 @@ export function HomeTemplate({ initialPosts }: HomeTemplateProps) {
         <p className="text-neutral-500 text-sm mt-1">Khám phá các loại cây cảnh và vật tư nông nghiệp chất lượng.</p>
       </div>
 
-      <ProductGrid products={initialPosts} />
+      <ProductGrid products={initialProducts} />
 
-      {initialPosts.length === 0 && (
+      {initialProducts.length === 0 && (
         <div className="text-center py-20 animate-fade-in">
           <span className="text-6xl">🌱</span>
           <p className="text-neutral-500 mt-4 text-lg">Chưa có sản phẩm nào. Hãy quay lại sau!</p>

@@ -10,6 +10,16 @@ import { Input } from "@/shared/components/atoms/input";
 import { Breadcrumb } from "@/shared/components/atoms/breadcrumb";
 import Link from "next/link";
 import { ShoppingCart, User, Phone, MapPin, Loader2, ArrowLeft, CheckCircle } from "lucide-react";
+import dynamic from "next/dynamic";
+
+const CheckoutMap = dynamic(() => import("./CheckoutMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-[300px] w-full rounded-2xl bg-neutral-50 dark:bg-neutral-900/40 flex items-center justify-center border border-dashed border-neutral-300 dark:border-neutral-800">
+      <p className="text-neutral-500 text-sm">Đang tải bản đồ...</p>
+    </div>
+  ),
+});
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
@@ -21,6 +31,8 @@ export default function CheckoutPage() {
     phone: "",
     address: "",
   });
+  const [lat, setLat] = useState<number | null>(null);
+  const [lng, setLng] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -29,6 +41,17 @@ export default function CheckoutPage() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleLocationSelect = (selectedLat: number, selectedLng: number, displayAddress?: string) => {
+    setLat(selectedLat);
+    setLng(selectedLng);
+    if (displayAddress) {
+      setForm((prev) => ({
+        ...prev,
+        address: displayAddress,
+      }));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -55,6 +78,7 @@ export default function CheckoutPage() {
             full_name: form.full_name,
             phone: form.phone,
             address: form.address,
+            location_coord: lat && lng ? `${lat},${lng}` : "",
             items: items.map((item) => ({ id: item.id, qty: item.quantity })),
           }),
         }
@@ -195,7 +219,24 @@ export default function CheckoutPage() {
           </p>
         </div>
 
-        <Button type="submit" className="w-full gap-2 active:scale-[0.98] transition-transform" size="lg" disabled={loading || !user}>
+        {/* GIS Map Picker */}
+        <div className="pt-2">
+          <label className="block text-sm font-semibold text-neutral-700 mb-1.5 flex items-center gap-1.5">
+            <span>📍</span> Định vị giao hàng
+          </label>
+          <CheckoutMap
+            onLocationSelect={handleLocationSelect}
+            selectedLat={lat}
+            selectedLng={lng}
+          />
+          {lat && lng && (
+            <p className="text-xs text-green-600 font-semibold mt-1.5 flex items-center gap-1">
+              <span>✓</span> Tọa độ đã chọn: {lat.toFixed(6)}, {lng.toFixed(6)}
+            </p>
+          )}
+        </div>
+
+        <Button type="submit" className="w-full gap-2 active:scale-[0.98] transition-transform cursor-pointer" size="lg" disabled={loading || !user}>
           {loading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />

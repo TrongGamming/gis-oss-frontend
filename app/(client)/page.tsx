@@ -7,18 +7,16 @@ export const revalidate = 3600; // Tự động làm mới cache mỗi 1 giờ
 
 export default async function HomePage() {
   let response: { status: string; data: Product[] };
-  let posts: Product[] = [];
+  let products: Product[] = [];
 
   try {
-    // Gọi API trực tiếp trên Server (RSC)
-    // Lấy thử 9 bài viết cho giao diện đẹp
+    // Gọi API trực tiếp trên Server (RSC) để lấy danh sách cây cảnh mới nhất cho trang chủ
     response = await fetchApi<{ status: string; data: Product[] }>('/home/');
     console.log('API response on HomePage', response);
-    posts = response.data;
+    products = response.data;
   } catch (error: unknown) {
-    // Trong môi trường thực tế, bạn có thể render một component <ErrorState /> ở đây
-    console.error('Failed to load posts on HomePage', error);
+    console.error('Failed to load products on HomePage', error);
   }
 
-  return <HomeTemplate initialPosts={posts} />;
+  return <HomeTemplate initialProducts={products} />;
 }

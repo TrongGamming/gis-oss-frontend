@@ -6,13 +6,16 @@ import Link from "next/link";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Menu, X, LayoutDashboard, Package, Leaf, Users,
-  ArrowLeft, ChevronRight
+  ArrowLeft, ChevronRight, FolderOpen, MapPin, Layers
 } from "lucide-react";
 
 const navItems = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/orders", label: "Đơn hàng", icon: Package },
   { href: "/admin/products", label: "Sản phẩm", icon: Leaf },
+  { href: "/admin/categories", label: "Danh mục", icon: FolderOpen },
+  { href: "/admin/branches", label: "Chi nhánh", icon: MapPin },
+  { href: "/admin/stocks", label: "Tồn kho", icon: Layers },
   { href: "/admin/users", label: "Người dùng", icon: Users },
 ];
 

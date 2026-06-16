@@ -36,7 +36,7 @@ export async function fetchApi<T>(
   const config: RequestInit = {
     ...options,
     headers,
-    cache: options.cache ?? 'force-cache',
+    cache: options.cache ?? 'no-store',
   };
 
   try {
